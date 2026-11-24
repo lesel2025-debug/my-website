@@ -210,10 +210,10 @@ if (toTopBtn) {
 
 //===============================================================
 // お問い合わせフォーム
-// FormSubmit(https://formsubmit.co/)へ通常のフォーム送信(ページ遷移あり)で送る。
-// 自動返信(_autoresponse)はreCAPTCHA有効・AJAXでない事が条件の為、あえてAJAX化せず
-// 素直にPOSTし、_nextで指定した戻り先URL(?contact=sent)をmain.js側で検知して
-// 「送信完了」表示に切り替える(ページ遷移はあるが、見た目上は近い体験にしている)
+// フォームのdata-endpoint(Cloudflare Workersの受け口)へJSONで送る。
+// 受け口が、運営への通知メールと、送信者本人への自動返信メール(送信専用)をResend経由で送る。
+// 成功したらフォームを隠して「送信完了」を表示する(ページ遷移なし)。
+// data-turnstile-sitekeyが入っていれば、Cloudflare Turnstile(迷惑送信対策)も有効になる
 //===============================================================
 var inquiryForm = document.getElementById("inquiryForm");
 var inquiryDone = document.getElementById("inquiryDone");
@@ -221,30 +221,109 @@ var inquiryLead = document.getElementById("inquiryLead");
 var inquiryEmail = document.getElementById("cf-email");
 var inquiryEmailConfirm = document.getElementById("cf-email-confirm");
 var inquiryEmailMismatch = document.getElementById("cf-email-mismatch");
-
-/*_nextでこのページに戻ってきた直後かどうかを、URLの?contact=sentで判定する*/
-if (new URLSearchParams(window.location.search).get("contact") === "sent") {
-	if (inquiryForm) inquiryForm.hidden = true;
-	if (inquiryLead) inquiryLead.hidden = true;
-	if (inquiryDone) inquiryDone.hidden = false;
-	/*再読み込みで送信完了状態に戻ってしまわない様に、URLからパラメータを消しておく*/
-	window.history.replaceState(null, "", window.location.pathname + window.location.hash);
-}
+var inquiryError = document.getElementById("cf-error");
 
 if (inquiryForm) {
 	var submitBtn = inquiryForm.querySelector(".field-submit");
+	var endpoint = inquiryForm.getAttribute("data-endpoint");
+	var turnstileSitekey = inquiryForm.getAttribute("data-turnstile-sitekey");
+	var turnstileToken = "";
+	var turnstileWidgetId = null;
+
+	if (turnstileSitekey) {
+		window.onSiofulTurnstileLoad = function () {
+			turnstileWidgetId = window.turnstile.render("#cf-turnstile", {
+				sitekey: turnstileSitekey,
+				language: "ja",
+				callback: function (token) { turnstileToken = token; },
+				"expired-callback": function () { turnstileToken = ""; },
+				"error-callback": function () { turnstileToken = ""; }
+			});
+		};
+		var tsScript = document.createElement("script");
+		tsScript.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onSiofulTurnstileLoad";
+		tsScript.async = true;
+		tsScript.defer = true;
+		document.head.appendChild(tsScript);
+	}
+
+	var showError = function (message) {
+		if (!inquiryError) return;
+		inquiryError.textContent = message;
+		inquiryError.hidden = false;
+	};
+
+	var ERROR_MESSAGES = {
+		invalid_name: "お名前をご確認ください。",
+		invalid_email: "メールアドレスをご確認ください。",
+		invalid_message: "メッセージをご確認ください(5,000文字までです)。",
+		captcha_failed: "確認(ロボットでないことの確認)が完了していません。もう一度お試しください。"
+	};
 
 	inquiryForm.addEventListener("submit", function (e) {
-		/*メールアドレスの入力ミスを防ぐ為、確認用の2つが一致しているかをチェックする。
-		  ここで問題なければpreventDefaultせず、通常通りFormSubmitへ送信される*/
+		e.preventDefault();
+		if (inquiryError) inquiryError.hidden = true;
+
+		/*未入力・形式違いは、ブラウザ標準の案内で知らせる*/
+		if (!inquiryForm.reportValidity()) return;
+
+		/*メールアドレスの入力ミスを防ぐ為、確認用の2つが一致しているかをチェックする*/
 		if (inquiryEmail && inquiryEmailConfirm && inquiryEmail.value !== inquiryEmailConfirm.value) {
-			e.preventDefault();
 			if (inquiryEmailMismatch) inquiryEmailMismatch.hidden = false;
 			inquiryEmailConfirm.focus();
 			return;
 		}
 		if (inquiryEmailMismatch) inquiryEmailMismatch.hidden = true;
+
+		if (!endpoint) {
+			showError("現在、フォームをご利用いただけません。恐れ入りますが、時間をおいてもう一度お試しください。");
+			return;
+		}
+		if (turnstileSitekey && !turnstileToken) {
+			showError("「確認」の表示が出るまで、少しお待ちください。");
+			return;
+		}
+
+		var data = new FormData(inquiryForm);
+		var payload = {
+			name: data.get("name"),
+			email: data.get("email"),
+			type: data.get("type"),
+			message: data.get("message"),
+			website: data.get("website"),
+			turnstileToken: turnstileToken
+		};
+
 		if (submitBtn) submitBtn.disabled = true;
+
+		fetch(endpoint, {
+			method: "POST",
+			headers: {"Content-Type": "application/json"},
+			body: JSON.stringify(payload)
+		}).then(function (res) {
+			return res.json().catch(function () { return {}; }).then(function (body) {
+				return {ok: res.ok && body.ok === true, error: body.error};
+			});
+		}).then(function (result) {
+			if (result.ok) {
+				inquiryForm.hidden = true;
+				if (inquiryLead) inquiryLead.hidden = true;
+				if (inquiryDone) {
+					inquiryDone.hidden = false;
+					inquiryDone.scrollIntoView({block: "center", behavior: "smooth"});
+				}
+				return;
+			}
+			showError(ERROR_MESSAGES[result.error] || "送信できませんでした。時間をおいて、もう一度お試しください。");
+			if (submitBtn) submitBtn.disabled = false;
+			if (window.turnstile && turnstileWidgetId !== null) {
+				turnstileToken = "";
+				window.turnstile.reset(turnstileWidgetId);
+			}
+		}).catch(function () {
+			showError("通信に失敗しました。電波の良い場所で、もう一度お試しください。");
+			if (submitBtn) submitBtn.disabled = false;
+		});
 	});
 }
 

@@ -190,20 +190,18 @@
 <p id="inquiryLead" class="lead">ご相談・お見積りは無料です。下記フォームよりお気軽にご連絡ください。<br>
 通常2〜3営業日以内にご返信いたします。</p>
 
-<!--FormSubmit(https://formsubmit.co/)経由で送信。アカウント登録不要のフォーム中継サービス。
-    メールアドレスを直接書くとスパム業者に拾われる恐れがある為、有効化後にFormSubmitが
-    発行したランダムなID(ハッシュ)を使っている。送信先は現在lesel2025@gmail.com(仮)。
-    contact@sioful.comのメールが用意でき次第、あらためてそちらで有効化してIDを差し替える。
-    ※自動返信(_autoresponse)はreCAPTCHA有効・AJAX送信でない事が条件の為、
-    _captchaは指定せず(=有効)、JS側もAJAXにせず通常のPOST送信のままにしている。
-    送信後は_nextで指定したURLへ遷移し、main.js側でその印(?contact=sent)を見て
-    「送信完了」表示に切り替える-->
-<form id="inquiryForm" class="inquiry-form" action="https://formsubmit.co/e76f550521dc34ce37efe41274944e6e" method="post" novalidate>
-<input type="hidden" name="_subject" value="【SiOFUL DESIGN】お問い合わせがありました">
-<input type="hidden" name="_template" value="table">
-<input type="hidden" name="_next" value="https://sioful.com/?contact=sent#contact">
-<!--自動返信メール(FormSubmitが送信者本人のメールアドレス宛に自動送信)-->
-<input type="hidden" name="_autoresponse" value="この度はSiOFUL DESIGN（塩ふるデザイン）へお問い合わせいただき、誠にありがとうございます。内容を確認の上、担当より折り返しご連絡いたします。今しばらくお待ちくださいませ。">
+<!--送信先は、Cloudflare Workersで動かしている自前の受け口(data-endpoint)。
+    Workerが、運営への通知メールと、お問い合わせくれた方への自動返信メール(送信専用)を
+    Resend経由で送る(contact-workerフォルダ参照)。
+    data-turnstile-sitekeyにCloudflare Turnstileのサイトキーを入れると、迷惑送信対策の確認が有効になる。
+    送信はJSで行い、成功したらフォームを隠して「送信完了」を表示する-->
+<form id="inquiryForm" class="inquiry-form" action="" method="post" data-endpoint="" data-turnstile-sitekey="" novalidate>
+
+<!--迷惑送信(ボット)対策の罠。人には見えない欄で、ここに入力があった送信は捨てられる-->
+<div class="hp-field" aria-hidden="true">
+<label for="cf-website">Website</label>
+<input type="text" id="cf-website" name="website" tabindex="-1" autocomplete="off">
+</div>
 
 <div class="field">
 <label for="cf-name">お名前<span class="field-required">必須</span></label>
@@ -239,6 +237,10 @@
 </div>
 
 <p class="field-note">ご入力いただいた情報は、お問い合わせへの対応以外の目的では使用いたしません。</p>
+
+<div id="cf-turnstile" class="turnstile-box"></div>
+
+<p id="cf-error" class="field-note field-error" role="alert" hidden></p>
 
 <button type="submit" class="field-submit"><span>送信する</span></button>
 

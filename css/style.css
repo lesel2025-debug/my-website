@@ -533,6 +533,17 @@ html.tone-light .nav-list a {color: var(--ink);}
   通常の余白に戻す(メールアドレス確認用の不一致メッセージなど)*/
 .field .field-note {margin-top: 0.5rem;}
 
+/*迷惑送信(ボット)対策の罠の入力欄。人の目にも読み上げにも出さず、画面の外に置く*/
+.hp-field {
+	position: absolute;
+	left: -9999px;
+	width: 1px;height: 1px;
+	overflow: hidden;
+}
+.turnstile-box:empty {display: none;}
+.field-error {margin: 0;font-size: 0.85rem;}
+.field-error[hidden] {display: none;}
+
 .field-submit {
 	position: relative;
 	justify-self: start;
