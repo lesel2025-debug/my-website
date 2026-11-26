@@ -280,7 +280,7 @@ if (inquiryForm) {
 			return;
 		}
 		if (turnstileSitekey && !turnstileToken) {
-			showError("「確認」の表示が出るまで、少しお待ちください。");
+			showError("ロボットでないことの確認が終わってから、もう一度「送信する」を押してください。");
 			return;
 		}
 
