@@ -1,0 +1,45 @@
+/* =============================================================
+   オープニング: 立っている塩の瓶 → ひっくり返って塩が落ちる → 真っ白 → TOP
+   ============================================================= */
+.opening {display: none;}
+
+html.has-opening {overflow: hidden;}
+html.has-opening .opening {
+	display: block;
+	position: fixed;inset: 0;z-index: 2000;
+	width: 100%;height: 100%;
+	margin: 0;padding: 0;border: 0;
+	cursor: pointer;overflow: hidden;
+	touch-action: none;
+	-webkit-tap-highlight-color: transparent;
+	/*TOPの動画に合わせた、左から光が差すグレー*/
+	background: linear-gradient(100deg, #c3c8ca 0%, #a3a6a8 38%, #95979a 72%, #8b8c8e 100%);
+	transition: opacity 1.15s ease;
+}
+.opening.is-running {cursor: default;}
+.opening.is-leaving {opacity: 0;pointer-events: none;}
+
+.opening canvas {position: absolute;left: 0;top: 0;width: 100%;height: 100%;}
+
+/*ロゴ全体(瓶＋SiOFUL DESIGN)の大きさ*/
+.opening > svg {
+	position: absolute;left: 50%;top: 50%;
+	width: 62px;height: auto;
+	transform: translate(-50%, -50%);
+	overflow: visible;
+	fill: #fff;
+}
+.opening:focus {outline: none;}
+.opening .op-design {filter: brightness(0.52);}	/*TOPの動画のロゴと同じ濃いグレー*/
+.opening:focus-visible > svg {filter: drop-shadow(0 0 10px rgba(255,255,255,0.9));}
+
+/*落ちた先から広がる白*/
+.opening .glow {
+	position: absolute;left: 0;top: 0;
+	width: 200px;height: 200px;margin: -100px 0 0 -100px;
+	border-radius: 50%;
+	background: radial-gradient(circle, #fff 0%, #fff 48%, rgba(255,255,255,0) 71%);
+	opacity: 0;transform: scale(0.05);
+	pointer-events: none;
+}
+.opening .white {position: absolute;inset: 0;background: #fff;opacity: 0;pointer-events: none;}

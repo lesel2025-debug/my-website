@@ -189,8 +189,9 @@ SaltField.prototype.initGrainForMode = function (g) {
 	var isNew = (g.modeVersion === -1);
 	g.morphFromX = (g.x !== undefined) ? g.x : this.w * 0.5;
 	g.morphFromY = (g.y !== undefined) ? g.y : this.h * 0.5;
-	g.morphT = 0;
-	g.morphDuration = 0.6;
+	g.morphT = -Math.random() * 0.3;	/*少しずつ時間差で飛び立つ*/
+	g.morphDuration = 1.05;
+	g.arc = 60 + Math.random() * 190;	/*弧を描いて飛ぶ大きさ*/
 
 	if (this.shapePoints) {
 		g.shapeIdx = this.shapeCursor % this.shapePoints.length;
@@ -224,7 +225,30 @@ SaltField.prototype.initGrainForMode = function (g) {
 		g.alpha = 0;
 	}
 
+	g.wait = 0;
+	var gt = this.gathering;
+	var left = gt ? gt.until - performance.now() / 1000 : 0;
+	if (this.shapePoints && left > 0) {
+		var a = Math.random() * Math.PI * 2, d = 8 + Math.random() * 70;
+		g.oldX = g.morphFromX;
+		g.oldY = g.morphFromY;
+		g.morphFromX = gt.x + Math.cos(a) * d;
+		g.morphFromY = gt.y + Math.sin(a) * d * 0.7;
+		g.wait = g.waitTotal = left;
+		g.morphT = -Math.random() * 0.12;
+		g.morphDuration = 1.0;
+		g.arc = (50 + Math.random() * 150) * gt.spin;
+		if (isNew) {g.oldX = g.morphFromX; g.oldY = g.morphFromY; g.isHiddenWhileWaiting = true;}
+		else g.isHiddenWhileWaiting = false;
+	}
+
 	g.modeVersion = this.modeVersion;
+};
+
+/*切り替わりの渦(js/transitions.js)に合わせる。今の粒は(x,y)へ吸い込まれ、wait秒後に新しい形へ飛び出す*/
+SaltField.prototype.gather = function (x, y, wait, spin) {
+	this.gathering = {x: x, y: y, spin: spin, until: performance.now() / 1000 + Math.max(0, wait)};
+	this.modeVersion++;
 };
 
 /*図形の中心・大きさを画面サイズから決める(セクションによって少し縦位置を変える)*/
@@ -401,6 +425,8 @@ SaltField.prototype.update = function (dt, t) {
 	var next = [];
 	for (var i = 0; i < this.grains.length; i++) {
 		var g = this.grains[i];
+		var prevX = g.x, prevY = g.y;
+		g.trail = false;
 
 		if (g.ambient) {
 			if (this.mode === "fall") continue;	/*自動で降る粒はTOPでは持たない*/
@@ -409,11 +435,31 @@ SaltField.prototype.update = function (dt, t) {
 
 			/*形が切り替わった直後は、今の(移動先の)位置へワープさせず、
 			  切り替わる前にいた場所からなめらかに移動して形を作る*/
-			if (g.morphT !== undefined && g.morphT < 1) {
+			if (g.wait > 0) {
+				g.wait -= dt;
+				var k = Math.min(1, Math.max(0, 1 - g.wait / g.waitTotal));
+				var pull = k * k * (3 - 2 * k);
+				var ox = g.oldX - g.morphFromX, oy = g.oldY - g.morphFromY;
+				var turn = pull * 3.2 * (this.gathering ? this.gathering.spin : 1);
+				g.x = g.morphFromX + (ox * Math.cos(turn) - oy * Math.sin(turn)) * (1 - pull);
+				g.y = g.morphFromY + (ox * Math.sin(turn) + oy * Math.cos(turn)) * (1 - pull);
+				if (g.isHiddenWhileWaiting) g.alpha = 0;
+				g.trail = true;
+				g.px = prevX;
+				g.py = prevY;
+			} else if (g.morphT !== undefined && g.morphT < 1) {
 				g.morphT = Math.min(1, g.morphT + dt / g.morphDuration);
-				var ease = 1 - Math.pow(1 - g.morphT, 3);	/*ease-out: 後半ゆっくり収まる*/
-				g.x = g.morphFromX + (g.x - g.morphFromX) * ease;
-				g.y = g.morphFromY + (g.y - g.morphFromY) * ease;
+				var mt = Math.max(0, g.morphT);
+				var ease = 1 - Math.pow(1 - mt, 4);	/*ease-out: 勢いよく飛んで、後半ゆっくり収まる*/
+				var mx = g.x - g.morphFromX, my = g.y - g.morphFromY;
+				var len = Math.sqrt(mx * mx + my * my) || 1;
+				var bend = Math.sin(Math.PI * ease) * g.arc;
+				g.x = g.morphFromX + mx * ease - my / len * bend;
+				g.y = g.morphFromY + my * ease + mx / len * bend;
+				/*速く飛んでいる間は尾を引く*/
+				g.trail = true;
+				g.px = prevX;
+				g.py = prevY;
 				if (g.morphAlphaTarget !== undefined) {
 					g.alpha = g.morphAlphaTarget * ease;
 					if (g.morphT >= 1) delete g.morphAlphaTarget;
@@ -446,24 +492,6 @@ SaltField.prototype.draw = function (t) {
 	var darkC = "56,53,47";
 	var lightC = "255,255,255";
 
-	/*panel--paperセクションでは、粒がパネル自体の背景色に埋もれないよう、
-	  粒を描く前に同系色を薄く敷いておく(粒は常にこの上に描かれるので隠れない)。
-	  色はTOPの動画のトーンに合わせたグラデーション(#acafb1→#c1c4c6を、視認性の為に
-	  少し濃くした色。全セクション共通でこの一枚のcanvasが背景を塗るので、
-	  Contactを含め毎回同じグラデーションになる)。*/
-	if (this.wash > 0.01) {
-		if (this.tone > 0.5) {
-			ctx.fillStyle = "rgba(244,242,238," + (0.5 * this.wash) + ")";
-			ctx.fillRect(0, 0, this.w, this.h);
-		} else {
-			var washGrad = ctx.createLinearGradient(0, 0, this.w, this.h);
-			washGrad.addColorStop(0, "rgba(80,83,85," + (0.95 * this.wash) + ")");
-			washGrad.addColorStop(1, "rgba(112,115,117," + (0.85 * this.wash) + ")");
-			ctx.fillStyle = washGrad;
-			ctx.fillRect(0, 0, this.w, this.h);
-		}
-	}
-
 	// 3D表示(ring/link)の粒は奥から手前の順に描く事で重なりが自然に見えるようにする
 	var is3D = this.mode === "ring" || this.mode === "link";
 	var order = this.grains;
@@ -484,11 +512,26 @@ SaltField.prototype.draw = function (t) {
 
 		/*ring/linkは輪郭が少し見えるよう、手前の粒にだけ軽く光彩(グロー)を乗せる。
 		  トンマナ(白/インク)は変えず、明るさの効果としてだけ加えている*/
-		if (is3D && g.ambient) {
+		if (is3D && g.ambient && !g.trail) {
 			ctx.shadowBlur = 2 * depth;
 			ctx.shadowColor = "rgba(" + color + "," + Math.min(1, a) + ")";
 		} else {
 			ctx.shadowBlur = 0;
+		}
+
+		if (g.trail) {
+			var tdx = g.x - g.px, tdy = g.y - g.py, td = tdx * tdx + tdy * tdy;
+			if (td > 16 && td < 90000) {
+				var glow = ctx.shadowBlur;
+				ctx.shadowBlur = 0;
+				ctx.beginPath();
+				ctx.strokeStyle = "rgba(" + color + "," + Math.min(1, a) * 0.7 + ")";
+				ctx.lineWidth = r * 1.3;
+				ctx.moveTo(g.x - tdx * 1.8, g.y - tdy * 1.8);
+				ctx.lineTo(g.x, g.y);
+				ctx.stroke();
+				ctx.shadowBlur = glow;
+			}
 		}
 
 		ctx.beginPath();

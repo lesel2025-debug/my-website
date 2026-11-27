@@ -11,14 +11,67 @@
 <meta property="og:description" content="商品パッケージ等のビジュアルデザイン・SNS動画撮影制作・バナー制作・オリジナルグッズのデザイン等、幅広いデザインを対面もしくは全国からオンライン受注を承っております。">
 <meta name="twitter:card" content="summary">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/transitions.css?v=20261127">
+<link rel="stylesheet" href="css/opening.css?v=20261127">
+<!--オープニングを出すかどうかを、画面が描かれる前に決める。
+    ・初めて開いた時だけ表示する(ページ内の特定の場所(#contactなど)を直接開いた時は出さない)
+    ・再読み込み(リロード)した時は、もう一度表示する-->
+<script>
+(function () {
+	var nav = window.performance && performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+	var reload = !!nav && nav.type === "reload";
+	var seen = false;
+	try {seen = localStorage.getItem("siofulOpeningSeen") === "1";} catch (e) {}
+	var deep = location.hash && location.hash !== "#top";
+	if (reload || (!seen && !deep)) {
+		if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+		if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+		document.documentElement.classList.add("has-opening");
+		/*万一オープニングのプログラムが読み込めなかった時も、サイトが隠れたままにならないようにする*/
+		setTimeout(function () {
+			if (!window.siofulOpeningReady) document.documentElement.classList.remove("has-opening");
+		}, 8000);
+	}
+})();
+</script>
 </head>
 <body>
+
+<!--オープニング(css/opening.css, js/opening.js)。瓶の線は、ロゴの元データ(logo_2501.ai)から取り出したもの-->
+<button type="button" class="opening" id="opening" aria-label="塩の瓶を押して、サイトを開く">
+<canvas aria-hidden="true"></canvas>
+<svg viewBox="0 0 165 235" aria-hidden="true" focusable="false">
+<defs><radialGradient id="opShadow"><stop offset="0" stop-color="#2f2c27" stop-opacity=".34"/><stop offset="1" stop-color="#2f2c27" stop-opacity="0"/></radialGradient></defs>
+<ellipse class="shadow" cx="82.5" cy="102" rx="36" ry="5" fill="url(#opShadow)"/>
+<!--下の「SiOFUL」「DESIGN」は動かさない。ロゴ画像から文字の部分だけを切り出して使う-->
+<svg x="0" y="130" width="165" height="60" viewBox="0 130 165 60"><image href="images/logo.png" width="165" height="235"/></svg>
+<svg class="op-design" x="0" y="190" width="165" height="45" viewBox="0 190 165 45"><image href="images/logo.png" width="165" height="235"/></svg>
+<g transform="translate(-48.5 -33.1) scale(1.32)">
+<g class="bottle" transform="rotate(153.26 101.65 58.57)">
+<path d="M96.51 32.81L85.72 60.92C84.36 63.58 85.42 66.85 88.08 68.22L101.50 75.09C104.16 76.45 107.43 75.39 108.80 72.73L108.89 72.57L125.29 47.55C126.59 44.91 125.53 41.68 122.90 40.34L103.76 30.54C101.13 29.19 97.89 30.21 96.51 32.81M103.90 79.29C102.53 79.28 101.15 78.96 99.85 78.30L86.43 71.43C82.03 69.17 80.27 63.78 82.47 59.37L93.25 31.25C95.52 26.82 100.98 25.06 105.41 27.33L124.54 37.12C128.97 39.39 130.73 44.85 128.46 49.28L128.37 49.45L111.96 74.47C110.34 77.55 107.17 79.31 103.90 79.29"/>
+<path d="M93.21 86.17C91.50 86.17 89.80 85.76 88.22 84.97C85.57 83.63 83.60 81.35 82.67 78.53C81.74 75.71 81.97 72.69 83.30 70.04C83.31 70.03 84.19 68.31 84.45 67.90L87.49 69.84C87.36 70.06 86.72 71.28 86.52 71.67C85.62 73.46 85.47 75.49 86.10 77.40C86.72 79.30 88.06 80.85 89.85 81.75C91.64 82.65 93.67 82.80 95.57 82.18C97.48 81.55 99.02 80.22 99.92 78.43C100.13 78.03 100.73 76.79 100.82 76.56L104.19 77.85C104.01 78.31 103.16 80.03 103.15 80.05C101.81 82.70 99.52 84.67 96.70 85.60C95.56 85.98 94.38 86.17 93.21 86.17"/>
+<path d="M100.20 82.60L83.58 74.22L84.80 71.80L101.42 80.18Z"/>
+<path d="M110.02 51.84C109.64 50.82 108.76 49.31 107.19 48.52C105.77 47.80 104.68 48.08 104.17 49.10C102.68 52.05 109.11 54.71 106.96 58.97C105.70 61.46 102.80 61.67 100.48 60.50C98.32 59.41 97.46 57.31 97.33 56.87L99.59 55.56C99.95 56.64 100.70 57.67 101.64 58.14C102.58 58.62 103.69 58.67 104.17 57.71C105.41 55.26 98.88 52.66 101.36 47.73C102.45 45.57 105.32 44.61 108.58 46.26C110.59 47.27 111.98 49.48 112.34 50.65Z"/>
+</g>
+</g>
+</svg>
+<span class="glow" aria-hidden="true"></span>
+<span class="white" aria-hidden="true"></span>
+</button>
 
 <a class="skip-link" href="#main">本文へスキップ</a>
 
 <!--塩の粒が画面全体に降り続けるキャンバス。背景の明暗(data-tone)に合わせて粒の色が自動でクロスフェードし、
     マウスを動かすとカーソルの位置からも塩が舞う(js/salt.js)-->
 <canvas id="saltCanvas" aria-hidden="true"></canvas>
+
+<!--つながる背景と、切り替わりの風の渦(css/transitions.css, js/transitions.js)-->
+<div class="stage" aria-hidden="true">
+<div class="stage-base"></div>
+<div class="stage-photo"></div>
+<div class="stage-light"></div>
+</div>
+<canvas class="streaks" aria-hidden="true"></canvas>
 
 <header class="site-header" id="siteHeader">
 
@@ -115,7 +168,8 @@
 <span class="service-num">02</span>
 <div class="service-text">
 <h3>Webサイト</h3>
-<p>Webサイトのデザイン制作。コーディングは基本的には含みません。</p>
+<p>Webサイトのデザイン・コーディング<br>
+※公開後の保守も対応可能です。</p>
 </div>
 </li>
 
@@ -262,8 +316,10 @@
 <button class="to-top" id="toTop" type="button" aria-label="ページ上部へ戻る"><i class="fas fa-angle-up"></i></button>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.10.0/js/lightbox-plus-jquery.min.js"></script>
-<script src="js/salt.js"></script>
+<script src="js/salt.js?v=20261127"></script>
 <script src="js/main.js"></script>
+<script src="js/transitions.js?v=20261127"></script>
+<script src="js/opening.js?v=20261127"></script>
 
 </body>
 </html>
