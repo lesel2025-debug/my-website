@@ -662,7 +662,6 @@ html.tone-light .nav-list a {color: var(--ink);}
 	.prose p,
 	.service-text p,
 	.gallery-group-label,
-	.hero-scrolldown,
 	.field label,
 	.field input,
 	.field select,
@@ -673,6 +672,8 @@ html.tone-light .nav-list a {color: var(--ink);}
 	.field-submit,
 	.inquiry-done {font-size: var(--sp-min);}
 	.service-text h3 {font-size: 1.15rem;font-weight: 700;}	/*本文より少し大きく、太く*/
+	/*TOPの「SCROLL DOWN」は、左上のロゴの「SiOFUL DESIGN」と同じくらいの文字の高さにする*/
+	.hero-scrolldown {font-size: 0.92rem;}
 	/*右下の「↑」ボタンがコピーライトに重ならないように、下に余白を空ける*/
 	.site-footer {padding-bottom: calc(84px + env(safe-area-inset-bottom));}
 	/*一番下のコピーライトだけは、1行に収まる大きさにする(画面の幅に合わせて縮む)*/
