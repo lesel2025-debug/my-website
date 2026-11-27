@@ -153,6 +153,44 @@ em {font-style: normal;}
 	:root {--topbar-space: 160px;}	/*ロゴが大きくなった分、コンテンツの避け幅も広げる*/
 }
 
+/*左上のロゴ: 下の白い文字などに重なった部分だけ、黒に反転させる。
+  ロゴの形に切り抜いた枠で「後ろに見えている色」を調べ、明るい所は黒、それ以外は白にする。
+  対応していないブラウザでは、これまで通りロゴ画像をそのまま表示する*/
+@supports ((backdrop-filter: invert(1)) or (-webkit-backdrop-filter: invert(1))) and ((mask-size: 100%) or (-webkit-mask-size: 100%)) {
+	.brand-mark {
+		position: relative;
+		--pad-x: 12px;--pad-top: 10px;--pad-bottom: 8px;
+		/*明るさの境目。0.5÷この値より明るい所が反転する(0.63 → 約79%より明るい所)。
+		  TOPの動画のロゴの後ろは明るくても約75%なので、動画の上では反転しない*/
+		--logo-threshold: 0.63;
+	}
+	.brand-mark img {opacity: 0;}
+	.brand-mark::before,
+	.brand-mark::after {
+		content: "";
+		position: absolute;
+		left: var(--pad-x);right: var(--pad-x);top: var(--pad-top);bottom: var(--pad-bottom);
+		-webkit-mask: url('../images/logo.png') center / 100% 100% no-repeat;
+		mask: url('../images/logo.png') center / 100% 100% no-repeat;
+		pointer-events: none;
+	}
+	/*瓶と「SiOFUL」の部分*/
+	.brand-mark::before {
+		clip-path: inset(0 0 21% 0);
+		-webkit-backdrop-filter: grayscale(1) brightness(var(--logo-threshold)) contrast(100) invert(1);
+		backdrop-filter: grayscale(1) brightness(var(--logo-threshold)) contrast(100) invert(1);
+	}
+	/*「DESIGN」の部分(元のロゴと同じ、少しグレー寄りの白)*/
+	.brand-mark::after {
+		clip-path: inset(79% 0 0 0);
+		-webkit-backdrop-filter: grayscale(1) brightness(var(--logo-threshold)) contrast(100) invert(1) brightness(0.77);
+		backdrop-filter: grayscale(1) brightness(var(--logo-threshold)) contrast(100) invert(1) brightness(0.77);
+	}
+	@media (min-width: 820px) {
+		.brand-mark {--pad-top: 6px;--pad-bottom: 4px;}
+	}
+}
+
 .nav-toggle {
 	position: fixed;z-index: 120;
 	top: clamp(16px, 3vw, 26px);right: var(--gutter);
@@ -614,3 +652,30 @@ html.tone-light .nav-list a {color: var(--ink);}
 	opacity: 1;visibility: visible;transform: translateY(0);
 	transition: opacity 0.3s, transform 0.3s;
 }
+
+
+/* =============================================================
+   スマホ・タブレットの文字の大きさ
+   一番小さい文字でも、Contactの説明文(.lead = 1.05rem)と同じ大きさにする
+   ============================================================= */
+@media (max-width: 819.98px) {
+	:root {--sp-min: 1.05rem;}
+	.eyebrow,
+	.prose p,
+	.service-text p,
+	.gallery-group-label,
+	.hero-scrolldown,
+	.field label,
+	.field input,
+	.field select,
+	.field textarea,
+	.field-required,
+	.field-note,
+	.field-error,
+	.field-submit,
+	.inquiry-done,
+	.site-footer,
+	.site-footer small {font-size: var(--sp-min);}
+	.service-text h3 {font-size: 1.15rem;}	/*本文より少し大きく*/
+}
+

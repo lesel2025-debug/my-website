@@ -29,6 +29,9 @@ html.has-opening .opening {
 	overflow: visible;
 	fill: #fff;
 }
+@media (max-width: 819.98px) {
+	.opening > svg {width: 78px;}	/*スマホは1.25倍*/
+}
 .opening:focus {outline: none;}
 .opening .op-design {filter: brightness(0.52);}	/*TOPの動画のロゴと同じ濃いグレー*/
 .opening:focus-visible > svg {filter: drop-shadow(0 0 10px rgba(255,255,255,0.9));}
