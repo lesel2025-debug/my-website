@@ -12,7 +12,6 @@ var bottle = svg.querySelector(".bottle");
 var shadow = svg.querySelector(".shadow");
 var canvas = overlay.querySelector("canvas");
 var ctx = canvas.getContext("2d");
-var glow = overlay.querySelector(".glow");
 var white = overlay.querySelector(".white");
 var videos = Array.prototype.slice.call(document.querySelectorAll(".hero-video"));
 
@@ -29,7 +28,7 @@ var AXIS = {x: -0.450, y: 0.893};		/*ロゴの傾きの時の、口の向き*/
 var FLIP_TIME = 0.72;
 var SHAKES = [0.86, 1.24, 1.62];
 var SHAKE_TIME = 0.26;
-var T_WHITE = 2.35, WHITE_TIME = 0.75;
+var T_WHITE = 2.35, WHITE_TIME = 0.9;
 var T_LEAVE = 3.4, LEAVE_TIME = 1.15;
 
 var startedAt = null, done = false, grains = [], shaken = 0, leaving = false;
@@ -172,26 +171,14 @@ function frame(ms) {
 		/*ふっている間は、少しずつこぼれ続ける*/
 		if (t > SHAKES[0] && t < T_WHITE && Math.random() < 0.18) pour(1, 35);
 
-		/*3. 画面全体が明るく真っ白になる*/
+		/*3. 画面全体が、一緒に明るく真っ白になる*/
 		var w = clamp01((t - T_WHITE) / WHITE_TIME);
-		if (w > 0) {
-			if (!glow.dataset.set) {
-				var m = mouthOnScreen();
-				glow.dataset.set = "1";
-				glow.dataset.x = m.x;
-				glow.dataset.y = m.y + 24;
-				glow.dataset.max = Math.hypot(Math.max(m.x, W - m.x), Math.max(m.y, H - m.y)) / 48;
-			}
-			var e = w * w;
-			glow.style.opacity = clamp01(w * 3);
-			glow.style.transform = "translate(" + glow.dataset.x + "px," + glow.dataset.y + "px) scale(" + (0.05 + e * glow.dataset.max) + ")";
-			white.style.opacity = clamp01((w - 0.45) / 0.55);
-		}
+		if (w > 0) white.style.opacity = w * w * (3 - 2 * w);
 
 		/*4. 白が引いて、TOPが開く*/
 		if (t >= T_LEAVE && !leaving) {
 			leaving = true;
-			svg.style.visibility = canvas.style.visibility = glow.style.visibility = "hidden";
+			svg.style.visibility = canvas.style.visibility = "hidden";
 			overlay.style.background = "#fff";
 			restartVideos();
 			overlay.classList.add("is-leaving");

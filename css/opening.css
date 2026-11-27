@@ -33,13 +33,5 @@ html.has-opening .opening {
 .opening .op-design {filter: brightness(0.52);}	/*TOPの動画のロゴと同じ濃いグレー*/
 .opening:focus-visible > svg {filter: drop-shadow(0 0 10px rgba(255,255,255,0.9));}
 
-/*落ちた先から広がる白*/
-.opening .glow {
-	position: absolute;left: 0;top: 0;
-	width: 200px;height: 200px;margin: -100px 0 0 -100px;
-	border-radius: 50%;
-	background: radial-gradient(circle, #fff 0%, #fff 48%, rgba(255,255,255,0) 71%);
-	opacity: 0;transform: scale(0.05);
-	pointer-events: none;
-}
+/*画面全体を覆う白*/
 .opening .white {position: absolute;inset: 0;background: #fff;opacity: 0;pointer-events: none;}

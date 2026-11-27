@@ -216,11 +216,11 @@ function update() {
 	var probe = y + vh * 0.5, index = 0;
 	sections.forEach(function (el, i) {if (probe >= el.offsetTop) index = i;});
 	if (current !== null && index !== current) {
-		/*渦を出さない場面: AboutからServiceに入る時、TOPへ移る時、GalleryとContactの間(行き・帰り)*/
+		/*渦を出さない場面: 下から上へ戻る時、AboutからServiceに入る時、GalleryからContactに入る時*/
 		var from = sections[current].id, to = sections[index].id;
-		var silent = to === "top" || (from === "about" && to === "service") ||
-			(from === "gallery" && to === "contact") || (from === "contact" && to === "gallery") || !!quiet;
-		if (!silent) whoosh(index > current ? 1 : -1);
+		var silent = index < current || (from === "about" && to === "service") ||
+			(from === "gallery" && to === "contact") || !!quiet;
+		if (!silent) whoosh(1);
 	}
 	current = index;
 	if (quiet && (Math.abs(y - quiet.el.offsetTop) < 4 || performance.now() > quiet.until)) quiet = null;
