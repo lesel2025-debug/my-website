@@ -15,12 +15,12 @@
 /*Serviceの写真。切り取らずに、じわっと重ねる*/
 .stage .stage-photo {
 	inset: -6% 0;
-	background: linear-gradient(rgba(46,48,49,0.68), rgba(46,48,49,0.68)), url('../images/section3.jpg') center / cover no-repeat;
+	background: linear-gradient(rgba(46,48,49,0.68), rgba(46,48,49,0.68)), url('../images/section3.jpg?v=20261128') center / cover no-repeat;
 	opacity: 0;
 	will-change: opacity, transform;
 }
 @media (max-width: 819.98px) {
-	.stage .stage-photo {background-image: linear-gradient(rgba(46,48,49,0.68), rgba(46,48,49,0.68)), url('../images/section3_sp.jpg');}
+	.stage .stage-photo {background-image: linear-gradient(rgba(46,48,49,0.68), rgba(46,48,49,0.68)), url('../images/section3_sp.jpg?v=20261128');}
 }
 
 /*各セクションが持っていた背景は外す*/

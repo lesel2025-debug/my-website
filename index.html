@@ -10,8 +10,13 @@
 <meta property="og:title" content="SiOFUL DESIGN（塩ふるデザイン）｜ビジュアルデザイン・商品パッケージ・SNS動画撮影制作・オリジナルグッズデザイン">
 <meta property="og:description" content="商品パッケージ等のビジュアルデザイン・SNS動画撮影制作・バナー制作・オリジナルグッズのデザイン等、幅広いデザインを対面もしくは全国からオンライン受注を承っております。">
 <meta name="twitter:card" content="summary">
-<link rel="stylesheet" href="css/style.css?v=20261127f">
-<link rel="stylesheet" href="css/transitions.css?v=20261127">
+<!--外部の読み込みは、まとめて先に始める(style.cssの中で順番に読むより速い)-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@300;400;500;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.10.0/css/lightbox.css">
+<link rel="stylesheet" href="css/style.css?v=20261128">
+<link rel="stylesheet" href="css/transitions.css?v=20261128">
 <link rel="stylesheet" href="css/opening.css?v=20261127c">
 <!--オープニングを出すかどうかを、画面が描かれる前に決める。
     ・初めて開いた時だけ表示する(ページ内の特定の場所(#contactなど)を直接開いた時は出さない)
@@ -91,15 +96,31 @@
 <li><a href="#contact">Contact</a></li>
 </ul>
 <ul class="social-list">
-<li><a href="https://www.instagram.com/sioful_lunch/" aria-label="Instagram" target="_blank" rel="noopener"><i class="fab fa-instagram"></i></a></li>
+<li><a href="https://www.instagram.com/sioful_lunch/" aria-label="Instagram" target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="currentColor" stroke-width="2.1"/><circle cx="12" cy="12" r="4.6" fill="none" stroke="currentColor" stroke-width="2.1"/><circle cx="17.6" cy="6.4" r="1.4" fill="currentColor"/></svg></a></li>
 </ul>
 </nav>
 
 </header>
 
 <section id="top" class="hero" data-tone="dark" data-motion="fall">
-<video class="hero-video is-pc" src="images/top_pc.mov?v=20261127" autoplay loop muted playsinline></video>
-<video class="hero-video is-sp" src="images/top_sp.mov?v=20261127" autoplay loop muted playsinline></video>
+<video class="hero-video is-pc" data-src="images/top_pc.mov?v=20261127" autoplay loop muted playsinline></video>
+<video class="hero-video is-sp" data-src="images/top_sp.mov?v=20261127" autoplay loop muted playsinline></video>
+<!--動画は、PC用・スマホ用のうち、今の画面の幅で使う方だけを読み込む(動画を差し替える時は上のdata-srcを変える)-->
+<script>
+(function () {
+	var narrow = window.matchMedia("(max-width: 819.98px)");
+	function load() {
+		var v = document.querySelector(narrow.matches ? ".hero-video.is-sp" : ".hero-video.is-pc");
+		if (!v.getAttribute("src")) v.src = v.getAttribute("data-src");
+		var p = v.play();
+		if (p && p.catch) p.catch(function () {});
+	}
+	load();
+	/*画面の向きや幅が変わって、使う動画が切り替わった時*/
+	if (narrow.addEventListener) narrow.addEventListener("change", load);
+	else narrow.addListener(load);
+})();
+</script>
 <div class="hero-veil" aria-hidden="true"></div>
 <!--動画内に既にテキストが入っているため、文字を重ねる場合は下記コメントを外してください
 <div class="hero-copy">
@@ -212,7 +233,7 @@
 <p class="gallery-group-label">Movie</p>
 <ul class="movie-grid">
 
-<li><video src="images/sample_movie.mov" poster="images/sample_movie_poster.jpg" controls playsinline preload="metadata"></video></li>
+<li><video src="images/sample_movie.mov?v=20261128" poster="images/sample_movie_poster.jpg" controls playsinline preload="none"></video></li>
 
 </ul>
 
@@ -313,7 +334,7 @@
 <small>Copyright&copy; <a href="index.html">SiOFUL DESIGN</a> All Rights Reserved.</small>
 </footer>
 
-<button class="to-top" id="toTop" type="button" aria-label="ページ上部へ戻る"><i class="fas fa-angle-up"></i></button>
+<button class="to-top" id="toTop" type="button" aria-label="ページ上部へ戻る"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 15.5l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.10.0/js/lightbox-plus-jquery.min.js"></script>
 <script src="js/salt.js?v=20261127"></script>
