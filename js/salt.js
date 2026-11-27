@@ -187,6 +187,7 @@ SaltField.prototype.buildShapePoints = function () {
   ワープするのではなく、update()側でなめらかに移動させる(モーフィング)*/
 SaltField.prototype.initGrainForMode = function (g) {
 	var isNew = (g.modeVersion === -1);
+	delete g.morphAlphaTarget;
 	g.morphFromX = (g.x !== undefined) ? g.x : this.w * 0.5;
 	g.morphFromY = (g.y !== undefined) ? g.y : this.h * 0.5;
 	g.morphT = -Math.random() * 0.3;	/*少しずつ時間差で飛び立つ*/
@@ -204,10 +205,12 @@ SaltField.prototype.initGrainForMode = function (g) {
 		if (this.mode === "ring") {
 			g.r = 0.9 + Math.random() * 1.3;
 			g.alpha = 0.45 + Math.random() * 0.4;
+		} else if (this.mode === "grid") {
+			g.alpha = 0.3 + Math.random() * 0.45;
 		} else if (this.mode === "link") {
-			/*Contactはフォームを目立たせたいので、他より少しだけ控えめにしている*/
+			/*Contactは、フォームに入力する人の気が散らないように、輪を薄くしている*/
 			g.r = 1.0 + Math.random() * 1.5;
-			g.alpha = 0.32 + Math.random() * 0.32;
+			g.alpha = 0.16 + Math.random() * 0.16;
 		}
 	} else { // "fall"
 		g.vy = 6 + Math.random() * 14;
