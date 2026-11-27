@@ -660,6 +660,8 @@ html.tone-light .nav-list a {color: var(--ink);}
    ============================================================= */
 @media (max-width: 819.98px) {
 	:root {--sp-min: 1.05rem;}
+	/*本文の文字は、読みやすいように太めにする(300 → 500。もっと太くするなら700)*/
+	body {font-weight: 500;}
 	.eyebrow,
 	.prose p,
 	.service-text p,
@@ -673,9 +675,11 @@ html.tone-light .nav-list a {color: var(--ink);}
 	.field-note,
 	.field-error,
 	.field-submit,
-	.inquiry-done,
-	.site-footer,
-	.site-footer small {font-size: var(--sp-min);}
-	.service-text h3 {font-size: 1.15rem;}	/*本文より少し大きく*/
+	.inquiry-done {font-size: var(--sp-min);}
+	.service-text h3 {font-size: 1.15rem;font-weight: 700;}	/*本文より少し大きく、太く*/
+	/*右下の「↑」ボタンがコピーライトに重ならないように、下に余白を空ける*/
+	.site-footer {padding-bottom: calc(84px + env(safe-area-inset-bottom));}
+	/*一番下のコピーライトだけは、1行に収まる大きさにする(画面の幅に合わせて縮む)*/
+	.site-footer small {display: block;white-space: nowrap;font-size: min(0.75rem, 2.9vw);letter-spacing: 0.02em;}
 }
 
